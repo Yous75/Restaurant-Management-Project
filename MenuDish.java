@@ -43,15 +43,3 @@ public class MenuDish  implements MenuC {
 }
 	  
 	  
-	  
-	  
-	  
-	  
-	  
-	  
-	  
-	  
-	  
-	  
-	  
-}
