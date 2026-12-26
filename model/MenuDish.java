@@ -1,3 +1,4 @@
+package model;
 
 public class MenuDish  implements MenuC {
 	private int id_dish;

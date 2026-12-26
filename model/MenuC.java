@@ -1,3 +1,4 @@
+package model;
 
 public interface MenuC {
 	String getname();
