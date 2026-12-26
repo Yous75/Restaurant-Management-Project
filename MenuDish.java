@@ -14,10 +14,12 @@ public class MenuDish  implements MenuC {
   public int getdish_id() {
 	  return id_dish;
   }
-  @Override 
-  public String getname_dish() {
+  
+  @Override  
+  public String getname() {
 	  return name_dish;
 }
+  
   public int getprice_dish() {
 	  return (int) price_dish;
   }
@@ -27,19 +29,16 @@ public class MenuDish  implements MenuC {
 	  public void setname_dish(String name_dish) {
 		  this.name_dish=name_dish;
 	  }
-	  public void setprice_dish(int price_dish) {
-		  this.price_dish=price_dish;
+	  public void setprice_dish(double price_d) {
+		  this.price_dish=price_d;
 	  }
 	  public void setdes_dish(String des_dish) {
 		  this.des_dish=des_dish;
 	  }
 	  
 	  @Override
-	  public void displayC(String blank) {
-		  System.out.println(blank +name_dish+blank+price_dish+"DA");
-		  System.out.println(blank +des_dish+".");
-		  
-}
-}
+public String displayC(String blank) {
+return (blank +name_dish+blank+blank+price_dish+"DA\n"+ blank +des_dish+".");
+}}
 	  
 	  

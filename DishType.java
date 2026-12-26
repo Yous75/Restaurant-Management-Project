@@ -27,11 +27,12 @@ public List<MenuC> getdishes(){ return dishes ;}
 
 @Override 
 // to display the type's name 
-public void displayC(String blank) {
-	System.out.println(blank + type_name ); 
+public String displayC(String blank) {
+	String type =(blank + type_name ); // the type's name 
 	// for every dish in our list of dishes(one type ) display its name  
 	for (MenuC dish : dishes) {
-			dish.displayC(blank+"");}// MenuC dish :current dish in the list
+			type= type+ dish.displayC(blank+"");}// MenuC dish :current dish in the list("dish infos")
+	return type;
 }	
 }
 	
