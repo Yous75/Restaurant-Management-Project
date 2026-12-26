@@ -1,6 +1,6 @@
 
 public interface MenuC {
-	String getname_dish();
-	void displayC(String blank);
+	String getname();
+	String displayC(String blank);
 
 }
