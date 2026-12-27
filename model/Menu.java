@@ -2,6 +2,7 @@ package model;
 import java.util.List;
 import java.util.ArrayList;
 
+//the subject 
 public class Menu  {
 private static Menu menu;// only 1 instance 
 private List<DishType> types= new ArrayList<>();// list of types of dishes 
@@ -110,7 +111,7 @@ public List<MenuDish> getalldishes() {
     }
    return D;
 }
-
-
+public  double  calculatePrice(price P)//it can be from total or moy_price
+{return P.calculate_price(getalldishes());}
 }
 
