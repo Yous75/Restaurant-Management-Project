@@ -8,9 +8,11 @@ public class OrderStatus {
     public static final String SERVED = "Served";
     public static final String PAID = "Paid";
     public static final String CANCELLED = "Cancelled";
+    public static final String DELIVERED = "Delivered";
+    public static final String ON_THE_WAY = "On the way";
 
     public static String[] values() {
-        return new String[] {NEW, PREPARING, READY, SERVED, PAID, CANCELLED};
+        return new String[] {NEW, PREPARING, READY, SERVED, PAID, CANCELLED,DELIVERED,ON_THE_WAY};
     }
 
     public static boolean ShiftState(String old_state, String new_state) { /**method to precise the allowed state switchs */
@@ -27,6 +29,15 @@ public class OrderStatus {
             return true;
         }
         if (old_state.equals(SERVED) && new_state.equals(PAID)) {
+            return true;
+        }
+        if (old_state.equals(READY) && new_state.equals(ON_THE_WAY)) {
+            return true;
+        }
+        if (old_state.equals(ON_THE_WAY) && new_state.equals(DELIVERED)) {
+            return true;
+        }
+        if (old_state.equals(DELIVERED) && new_state.equals(PAID)) {
             return true;
         }
         return false;
