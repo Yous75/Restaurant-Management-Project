@@ -1,3 +1,9 @@
+import model.payment.PaymentStatus;
+import model.payment.PaymentModel;
+import controller.PaymentController;
+import view.PaymentView;
+
+
 import java.util.Scanner;
 
 public class Main {
@@ -6,7 +12,6 @@ public class Main {
 
         Scanner sc = new Scanner(System.in);
 
-        // Customer MVC
         CustomerModel customerModel = new CustomerModel();
         CustomerView customerView = new CustomerView();
         CustomerController customerController = new CustomerController(customerModel, customerView);
@@ -18,13 +23,30 @@ public class Main {
 
         TableController tableController = new TableController(tableModel, tableView);
 
+        PaymentModel paymentModel = new PaymentModel();
+        PaymentView paymentView = new PaymentView();
+        
+        paymentModel.addObserver(p -> {
+            if (p.getStatus() == PaymentStatus.PAID && p.getTableId() != 0) {
+                tableModel.changeTableStatus(p.getTableId(), TableStatus.AVAILABLE);
+            }
+        });
+        
+        PaymentController paymentController = new PaymentController(paymentModel, paymentView);
+        
+        paymentController.setCustomerNamer(id -> {
+            Customer c = customerModel.findCustomerById(id);
+            return (c == null) ? null : c.getName();
+        });
+                
         int choice;
 
         do {
-            System.out.println("\n===== MAIN MENU =====");
+            System.out.println("\n------- MAIN MENU -------");
             System.out.println("1. Customer Management");
             System.out.println("2. Table Management");
-            System.out.println("3. Exit");
+            System.out.println("3. Payment Management"); 
+            System.out.println("4. Exit");
             System.out.println("Enter your choice: ");
 
             choice = sc.nextInt();
@@ -40,6 +62,11 @@ public class Main {
                     break;
 
                 case 3:
+                    paymentView.run();
+                    break;
+
+                    
+                case 4:
                     System.out.println("Goodbye!");
                     break;
 
@@ -47,6 +74,6 @@ public class Main {
                     System.out.println("Invalid choice!");
             }
 
-        } while (choice != 3);
+        } while (choice != 4);
     }
 }
