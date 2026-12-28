@@ -15,6 +15,7 @@ public class OrderStatus {
         return new String[] {NEW, PREPARING, READY, SERVED, PAID, CANCELLED,DELIVERED,ON_THE_WAY};
     }
 
+
     public static boolean ShiftState(String old_state, String new_state) { /**method to precise the allowed state switchs */
         if (old_state == null || new_state == null) {
             return false;

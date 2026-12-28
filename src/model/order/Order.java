@@ -68,8 +68,11 @@ public class Order {
         }
     }
 
-    public void setStatus(String next) { /**to manipulate and modify dish status*/
-        if (!OrderStatus.ShiftState(status, next)) {
+    public void setStatus(String next) {
+        if ((next.equals(OrderStatus.ON_THE_WAY) || next.equals(OrderStatus.DELIVERED)) && !type.equals(OrderType.DELIVERY)) { /** Check whether the new status is compatible with the order type*/
+            throw new IllegalStateException("This status is only for delivery orders");
+        }
+        if (!OrderStatus.ShiftState(status, next)) {/** Check whether the transition is allowed*/
             throw new IllegalStateException("Cannot go from " + status + " to " + next);
         }
         if (next.equals(OrderStatus.PREPARING) && lines.isEmpty()) {
