@@ -62,7 +62,7 @@ public class Main {
                     break;
 
                 case 3:
-                    paymentView.run();
+                    paymentController.start();
                     break;
 
                     
