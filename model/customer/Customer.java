@@ -1,3 +1,5 @@
+package model.customer;
+
 public class Customer {
     private int customerid;
     private String name;

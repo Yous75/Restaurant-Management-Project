@@ -1,3 +1,9 @@
+package controller;
+
+import model.customer.Customer;
+import model.customer.CustomerModel;
+import view.CustomerView;
+
 import java.util.Scanner;
 
 public class CustomerController {

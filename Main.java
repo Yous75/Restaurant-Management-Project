@@ -1,8 +1,17 @@
-import model.payment.PaymentStatus;
-import model.payment.PaymentModel;
+import controller.CustomerController;
 import controller.PaymentController;
-import view.PaymentView;
+import controller.TableController;
 
+import model.customer.Customer;
+import model.customer.CustomerModel;
+import model.table.TableModel;
+import model.table.TableStatus;
+import model.payment.PaymentModel;
+import model.payment.PaymentStatus;
+
+import view.CustomerView;
+import view.PaymentView;
+import view.TableView;
 
 import java.util.Scanner;
 

@@ -1,3 +1,5 @@
+package model.table;
+
 public class Table {
 
 

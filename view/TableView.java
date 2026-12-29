@@ -1,3 +1,9 @@
+package view;
+
+import model.table.Observer;
+import model.table.Table;
+import model.table.TableStatus;
+
 import java.util.List;
 
 public class TableView  implements Observer{

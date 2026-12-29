@@ -1,3 +1,7 @@
+package view;
+
+import model.customer.Customer;
+
 import java.util.ArrayList;
 import java.util.List;
 

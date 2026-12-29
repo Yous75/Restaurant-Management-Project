@@ -1,3 +1,10 @@
+package controller;
+
+import model.table.Table;
+import model.table.TableModel;
+import model.table.TableStatus;
+import view.TableView;
+
 import java.util.Scanner;
 
 public class TableController {
