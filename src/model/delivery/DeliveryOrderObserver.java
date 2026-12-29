@@ -1,6 +1,6 @@
 package model.delivery;
-import customer.Customer;
-import customer.CustomerModel;
+import model.customer.Customer;
+import model.customer.CustomerModel;
 import model.order.Order;
 import model.order.OrderObserver;
 import model.order.OrderStatus;

@@ -1,6 +1,6 @@
 
 package model.delivery;
-import customer.Customer;
+import model.customer.Customer;
 import model.order.Order;
 
 public class Delivery {

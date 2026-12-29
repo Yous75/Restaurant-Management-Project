@@ -1,5 +1,5 @@
 package model.delivery;
-import customer.Customer;
+import  model.customer.Customer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

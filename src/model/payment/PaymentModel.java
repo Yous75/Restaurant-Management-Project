@@ -3,7 +3,7 @@ package model.payment;
 import java.util.ArrayList;
 import java.util.List;
 
-import model.menu.Datastore;
+import model.Datastore;
 import model.order.Order;
 import model.order.OrderStatus;
 

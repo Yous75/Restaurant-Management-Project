@@ -1,6 +1,6 @@
 package controller;
 
-import model.menu.Datastore;
+import model.Datastore;
 import model.menu.Menu;
 import model.menu.MenuDish;
 import model.order.*;
