@@ -124,4 +124,12 @@ public class PaymentModel {
             o.paymentChanged(payment);
         }
     }
+
+    public List<Order> getServedOrders() {
+        List<Order> result = new ArrayList<>();
+        for (Order o : store.getOrders()) {
+            if (o.getStatus().equals(OrderStatus.SERVED)) result.add(o);
+    }
+    return result;
+}
 }
