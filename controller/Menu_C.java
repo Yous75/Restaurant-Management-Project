@@ -1,7 +1,9 @@
 package controller;
 
 
-import model.*;
+import model.menu.*;
+import model.menu.Menu;
+import model.menu.price;
 import view.Menu_V;
 
 //the relation between the model and the view

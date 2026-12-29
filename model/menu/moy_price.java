@@ -1,4 +1,4 @@
-package model;
+package model.menu;
 import java.util.List;
 
 public class moy_price  implements price {

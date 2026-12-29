@@ -1,6 +1,6 @@
 package view;
 import java.util.List;
-import model.MenuDish;
+import model.menu.MenuDish;
 
 public class Menu_V {
 	    public void displayMenu(List<MenuDish> dishes) {

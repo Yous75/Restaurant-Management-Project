@@ -1,4 +1,4 @@
-package model;
+package model.menu;
 
 public class MenuDish  implements MenuC {
 	private int id_dish;
