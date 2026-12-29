@@ -5,6 +5,7 @@ import model.payment.Payment;
 
 import java.util.*;
 
+
 public class Datastore {
     private static final Datastore INSTANCE = new Datastore();
     private final DishType menu = new DishType("Menu");
@@ -12,29 +13,31 @@ public class Datastore {
     private int nextOrderId = 1;
     private final List<Payment> payments = new ArrayList<>();  
 
+
     private Datastore() {
-    	DishType pizza = new DishType("Pizza"); 
-        pizza.add(new MenuItem("Pizza Margrita", 500));
-        pizza.add(new MenuItem("Pizza Poulet ", 600));
-        pizza.add(new MenuItem("Pizza Thon ", 700));
-        pizza.add(new MenuItem("Pizza Viande ", 800));
-        pizza.add(new MenuItem("Pizza 3 Fromages ", 900));
-        
+        DishType pizza = new DishType("Pizza");
+        pizza.add_dish(new MenuDish(1, "Pizza Margherita", 500, "Sauce tomate, mozzarella, olives, origan"));
+        pizza.add_dish(new MenuDish(2, "Pizza Poulet", 600, "Sauce tomate, poulet, fromage, champignons, olives"));
+        pizza.add_dish(new MenuDish(3, "Pizza Thon", 700, "Sauce tomate, thon, fromage, olives, oignons"));
+        pizza.add_dish(new MenuDish(4, "Pizza Viande", 800, "Sauce tomate, viande hachee, fromage, poivrons, olives"));
+        pizza.add_dish(new MenuDish(5, "Pizza 3 Fromages", 900, "Sauce tomate, mozzarella, cheddar, camembert, olives"));
+
         DishType sandwichs = new DishType("Tacos");
-        sandwichs.add(new MenuItem("Tacos Poulet", 550));
-        sandwichs.add(new MenuItem("Tacos Viande", 600));
-        sandwichs.add(new MenuItem("Pizza Crispy", 650));
-        sandwichs.add(new MenuItem("Pizza Mixte", 700));
-        
+        sandwichs.add_dish(new MenuDish(6, "Tacos Poulet", 550, "Poulet, cheddar, sauce fromagere, frites"));
+        sandwichs.add_dish(new MenuDish(7, "Tacos Viande", 600, "Viande hachee, cheddar, sauce fromagere, frites"));
+        sandwichs.add_dish(new MenuDish(8, "Tacos Crispy", 650, "Poulet crispy, cheddar, camembert, sauce fromagere, frites"));
+        sandwichs.add_dish(new MenuDish(9, "Tacos Mixte", 700, "Poulet, viande hachee, cheddar, camembert, sauce fromagere, frites"));
+
         DishType drinks = new DishType("Drinks");
-        drinks.add(new MenuItem("Hamoud Cola", 120));
-        drinks.add(new MenuItem("Selecto ", 120));
-        drinks.add(new MenuItem("Jus Ifrui Orange", 80));
-        drinks.add(new MenuItem("Eau mineral", 70));
-        menu.add(pizza);
-        menu.add(sandwichs);
-        menu.add(drinks);
-    }
+        drinks.add_dish(new MenuDish(10, "Hamoud ", 120, " Cola "));
+        drinks.add_dish(new MenuDish(11, "Selecto", 120, " "));
+        drinks.add_dish(new MenuDish(12, "Jus Ifrui", 80, " Orange "));
+        drinks.add_dish(new MenuDish(13, "Eau mineral", 70, " Ifri "));
+
+        menu.add_dish(pizza);
+        menu.add_dish(sandwichs);
+        menu.add_dish(drinks);
+}
 
     public static Datastore getInstance() {
         return INSTANCE;
