@@ -11,9 +11,6 @@ public class Datastore {
     private final MenuCategory menu = new MenuCategory("Menu");
     private final Map<Integer, Order> orders = new LinkedHashMap<>();
     private int nextOrderId = 1;
-    private final java.util.List<model.payment.Payment> payments = new java.util.ArrayList<>();
-    public void savePayment(model.payment.Payment payment) { payments.add(payment); }
-    public java.util.List<model.payment.Payment> getPayments() { return payments; }
 
 
     private Datastore() {/**Private constructor prevents external instantiation*/
