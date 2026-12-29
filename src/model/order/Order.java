@@ -3,7 +3,7 @@ package model.order;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import model.menu.MenuItem;
+import model.menu.MenuDish;
 
 public class Order {
 
@@ -22,7 +22,7 @@ public class Order {
         this.pricing = pricing;
     }
 
-    public void addItem(MenuItem item, int qty) {  /**to add a new dish in the list */
+    public void addItem(MenuDish item, int qty) {  /**to add a new dish in the list */
         if (!status.equals(OrderStatus.NEW)) {
             throw new IllegalStateException("Order can no longer be changed");
         }
@@ -71,6 +71,9 @@ public class Order {
     public void setStatus(String next) {
         if ((next.equals(OrderStatus.ON_THE_WAY) || next.equals(OrderStatus.DELIVERED)) && !type.equals(OrderType.DELIVERY)) { /** Check whether the new status is compatible with the order type*/
             throw new IllegalStateException("This status is only for delivery orders");
+        }
+        if (next.equals(OrderStatus.SERVED) && type.equals(OrderType.DELIVERY)) {
+            throw new IllegalStateException("Delivery orders cannot be served");
         }
         if (!OrderStatus.ShiftState(status, next)) {/** Check whether the transition is allowed*/
             throw new IllegalStateException("Cannot go from " + status + " to " + next);

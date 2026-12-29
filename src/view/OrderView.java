@@ -1,7 +1,7 @@
 package view;
 
 import controller.OrderController;
-import model.menu.MenuItem;
+import model.menu.MenuDish;
 import model.order.*;
 
 import java.util.*;
@@ -76,9 +76,9 @@ public class OrderView {
 
     private void add() {
         int id = askInt("Order id");
-        List<MenuItem> items = controller.menuItems();
+        List<MenuDish> items = controller.menuItems();
         for (int i = 0; i < items.size(); i++) {
-            System.out.println((i + 1) + ". " + items.get(i).getName() + " " + items.get(i).getPrice() + " DZD");
+            System.out.println((i + 1) + ". " + items.get(i).getname() + " " + items.get(i).getprice_dish() + " DZD");
         }
         controller.addItem(id, askInt("Dish"), askInt("Quantity"));
         System.out.println("Item added successfully");
@@ -93,7 +93,7 @@ public class OrderView {
             System.out.println("#" + o.getId() + " " + o.getType() + " (ref " + o.getReferenceId() + ")" + " " + o.getStatus() + " total " + o.getTotal() + " DZD");
             int n = 1;
             for (OrderLine l : o.getLines()) {
-                System.out.println("   " + n++ + ". " + l.getQuantity() + " x " + l.getItem().getName());
+                System.out.println("   " + n++ + ". " + l.getQuantity() + " x " + l.getItem().getname());
             }
         }
     }

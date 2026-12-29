@@ -1,7 +1,8 @@
 package controller;
 
-import model.Datastore;
-import model.menu.MenuItem;
+import model.menu.Datastore;
+import model.menu.Menu;
+import model.menu.MenuDish;
 import model.order.*;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,12 +36,12 @@ public class OrderController {
         return order;
     }
 
-    public List<MenuItem> menuItems() {/**returning all menu items*/
-        return store.getMenu().items();
+    public List<MenuDish> menuItems() {/**returning all menu items*/
+        return Menu.getmenu().getalldishes();
     }
 
     public void addItem(int orderId, int itemNumber, int quantity) { /**adding an item to the order*/
-        List<MenuItem> items = menuItems();
+        List<MenuDish> items = menuItems();
         if (itemNumber < 1 || itemNumber > items.size()) {
             throw new IllegalArgumentException("No such dish");
         }

@@ -1,12 +1,12 @@
 package model.order;
 
-import model.menu.MenuItem;
+import model.menu.MenuDish;
 
 public class OrderLine {
-    private final MenuItem item;
+    private final MenuDish item;
     private int quantity;
 
-    public OrderLine(MenuItem item, int quantity) { /**constructor*/
+    public OrderLine(MenuDish item, int quantity) { /**constructor*/
         if (item == null) {
             throw new IllegalArgumentException("Item cannot be null");
         }
@@ -17,7 +17,7 @@ public class OrderLine {
         this.quantity = quantity;
     }
 
-    public MenuItem getItem() { /**getter for attribute item*/
+    public MenuDish getItem() { /**getter for attribute item*/
         return item;
     }
 
@@ -34,6 +34,6 @@ public class OrderLine {
     }
 
     public int getSubtotal() { /**methode to calculate the subtotal of the dish line */
-        return item.getPrice() * quantity;
+        return item.getprice_dish() * quantity;
     }
 }
