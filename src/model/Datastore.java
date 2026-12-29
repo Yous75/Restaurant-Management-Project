@@ -46,4 +46,7 @@ public class Datastore {
     public Collection<Order> getOrders() { /**getting all the orders*/
         return Collections.unmodifiableCollection(orders.values());
     }
+    private final java.util.List<model.payment.Payment> payments = new java.util.ArrayList<>();
+    public void savePayment(model.payment.Payment payment) { payments.add(payment); }
+    public java.util.List<model.payment.Payment> getPayments() { return payments; }
 }

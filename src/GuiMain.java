@@ -1,5 +1,5 @@
 import model.order.*;
-import model.menu.MenuDish;
+
 import controller.OrderController;
 import model.payment.CardPayment;
 import model.payment.CashPayment;
@@ -549,7 +549,7 @@ public class GuiMain {
             Order o = selected();
             int i = 1;
             for (OrderLine l : o.getLines())
-                lineRows.addRow(new Object[]{i++, l.getItem().getName(), l.getQuantity(), l.getSubtotal()});
+                lineRows.addRow(new Object[]{i++, l.getItem().getname(), l.getQuantity(), l.getSubtotal()});
             info.setText("Order #" + o.getId() + " is " + o.getStatus() + " - total " + o.getTotal() + " DZD");
         }
 
