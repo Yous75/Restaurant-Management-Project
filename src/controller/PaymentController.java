@@ -1,6 +1,7 @@
 package controller;
 
-import java.util.Scanner;
+import util.Input;
+
 import java.util.function.Function;
 import model.order.Order;
 import model.payment.*;
@@ -11,7 +12,6 @@ public class PaymentController {
     private PaymentView view;
     private Function<Integer, String> customerNamer = id -> null; 
 
-    Scanner sc = new Scanner(System.in);
 
     public PaymentController(PaymentModel model, PaymentView view) {
         this.model = model;
@@ -28,7 +28,7 @@ public class PaymentController {
 
         do {
             view.showMenu();
-            choice = readInt("");
+            choice = Input.readInt("");
             
             switch (choice) {
 
@@ -64,7 +64,7 @@ public class PaymentController {
     }
 
     public void payOrder() {
-        Order order = model.findOrder(readInt("Enter order id: "));
+        Order order = model.findOrder(Input.readInt("Enter order id: "));
 
         String problem = model.checkPayable(order);  
         if (problem != null) {
@@ -76,13 +76,13 @@ public class PaymentController {
         view.showMessage("Total to pay: " + order.getTotal() + " DZD");
         view.showMethods();
 
-        switch (readInt("Enter payment method: ")) {
+        switch (Input.readInt("Enter payment method: ")) {
             case 1:
-                model.setStrategy(new CashPayment(readInt("Cash : ")));
+                model.setStrategy(new CashPayment(Input.readInt("Cash : ")));
                 break;
             case 2:
                 System.out.print("Enter card number : ");
-                model.setStrategy(new CardPayment(sc.nextLine()));
+                model.setStrategy(new CardPayment(Input.line()));
                 break;
             default:
                 view.showMessage("Invalid method!");
@@ -99,7 +99,7 @@ public class PaymentController {
     }
 
     public void refundPayment() {
-        Payment payment = model.refund(readInt("Enter payment id: "));
+        Payment payment = model.refund(Input.readInt("Enter payment id: "));
 
         if (payment != null) {
             view.showMessage("Payment refunded successfully.");
@@ -109,7 +109,7 @@ public class PaymentController {
     }
 
     public void searchPayment() {
-        Payment payment = model.findPaymentByOrder(readInt("Enter order ID: "));
+        Payment payment = model.findPaymentByOrder(Input.readInt("Enter order ID: "));
 
         if (payment != null) {
             view.showPayment(payment);
@@ -124,16 +124,5 @@ public class PaymentController {
         }
         String name = customerNamer.apply(p.getCustomerid());
         return (name == null) ? "Customer " + p.getCustomerid() : name;
-    }
-
-    private int readInt(String message) {
-        while (true) {
-            System.out.print(message);
-            try {
-                return Integer.parseInt(sc.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Please enter a whole number.");
-            }
-        }
     }
 }

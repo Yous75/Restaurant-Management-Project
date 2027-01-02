@@ -1,39 +1,106 @@
-import controller.OrderController;
+import controller.*;
 import controller.reports.ReportController;
+import model.customer.Customer;
+import model.customer.CustomerModel;
+import model.delivery.DeliveryModel;
+import model.delivery.DeliveryOrderObserver;
+import model.menu.Total;
+import model.menu.moy_price;
+import model.order.OrderStatus;
+import model.order.OrderType;
+import model.payment.PaymentModel;
+import model.payment.PaymentStatus;
 import model.reports.DailyReportStrategy;
 import model.reports.ReportManager;
-import view.KitchenView;
-import view.OrderView;
+import model.table.TableModel;
+import model.table.TableStatus;
+import util.Input;
+import view.*;
 import view.reports.ReportView;
 
 public class Main {
 
     public static void main(String[] args) {
+        // Customers and tables
+        CustomerModel customerModel = new CustomerModel();
+        CustomerController customers = new CustomerController(customerModel, new CustomerView());
 
-        // Orders
+        TableModel tableModel = new TableModel();
+        TableView tableView = new TableView();
+        tableModel.addObserver(tableView);
+        TableController tables = new TableController(tableModel, tableView);
+
+        // Deliveries
+        DeliveryModel deliveryModel = new DeliveryModel();
+        DeliveryController deliveries = new DeliveryController(deliveryModel, new DeliveryView());
+
+        // Orders (observers must be registered before orders are created)
         OrderController orderController = new OrderController();
-        KitchenView kitchen = new KitchenView();
-        orderController.register(kitchen);
-        OrderView orderView = new OrderView(orderController);
+        orderController.register(new KitchenView());
+        orderController.register(new DeliveryOrderObserver(deliveryModel, customerModel));
+        orderController.register(order -> {
+            if (order.getType().equals(OrderType.DINE_IN)
+                    && order.getStatus().equals(OrderStatus.PREPARING)) {
+                tableModel.changeTableStatus(order.getReferenceId(), TableStatus.OCCUPIED);
+            }
+        });
+        OrderView orders = new OrderView(orderController);
+        orders.setReferenceCheck((type, ref) -> type.equals(OrderType.DINE_IN)
+                ? tableModel.findTableById(ref) != null
+                : customerModel.findCustomerById(ref) != null);
 
         // Reports
-        ReportView reportView = new ReportView();
-        ReportController reportController = new ReportController(reportView);
+        ReportController reports = new ReportController(new ReportView());
+        reports.setStrategy(new DailyReportStrategy());
 
-        System.out.println("--- GENERATION DU RAPPORT (STRATEGIE) ---");
-        reportController.setStrategy(new DailyReportStrategy());
-        reportController.generateAndDisplayReport();
+        // Payments
+        PaymentModel paymentModel = new PaymentModel();
+        paymentModel.addObserver(p -> {
+            if (p.getStatus() == PaymentStatus.PAID) {
+                ReportManager.getInstance().onOrderCompleted(p.getAmount());
+                if (p.getTableId() != 0) {
+                    tableModel.changeTableStatus(p.getTableId(), TableStatus.AVAILABLE);
+                }
+            }
+        });
+        PaymentController payments = new PaymentController(paymentModel, new PaymentView());
+        payments.setCustomerNamer(id -> {
+            Customer c = customerModel.findCustomerById(id);
+            return (c == null) ? null : c.getName();
+        });
 
-        System.out.println("\n--- SIMULATION DES COMMANDES (OBSERVATEUR) ---");
-        ReportManager manager = ReportManager.getInstance();
-        manager.onOrderCompleted(2500.0);
-        manager.onOrderCompleted(1200.50);
+        Menu_C menu = new Menu_C();
 
-        System.out.println("\nTotaux accumulés par l'Observateur :");
-        System.out.println("Revenu total calculé : " + manager.getTotalRevenu() + " DA");
-        System.out.println("Commandes enregistrées : " + manager.getTotalCommandes());
+        int choice;
+        do {
+            System.out.println("\n------- MAIN MENU -------");
+            System.out.println("1. Customers");
+            System.out.println("2. Tables");
+            System.out.println("3. Orders");
+            System.out.println("4. Deliveries");
+            System.out.println("5. Payments");
+            System.out.println("6. Dishes menu");
+            System.out.println("7. Daily report");
+            System.out.println("0. Exit");
+            choice = Input.readInt("Choice: ");
 
-        // Start the application
-        orderView.run();
+            switch (choice) {
+                case 1: customers.start(); break;
+                case 2: tables.start(); break;
+                case 3: orders.run(); break;
+                case 4: deliveries.start(); break;
+                case 5: payments.start(); break;
+                case 6:
+                    menu.displayMenu();
+                    System.out.print("Total of all dishes. ");
+                    menu.calculatePrice(new Total());
+                    System.out.print("Average dish. ");
+                    menu.calculatePrice(new moy_price());
+                    break;
+                case 7: reports.generateAndDisplayReport(); break;
+                case 0: System.out.println("Goodbye!"); break;
+                default: System.out.println("Invalid choice!");
+            }
+        } while (choice != 0);
     }
 }

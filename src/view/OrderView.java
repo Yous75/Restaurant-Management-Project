@@ -3,16 +3,22 @@ package view;
 import controller.OrderController;
 import model.menu.MenuDish;
 import model.order.*;
+import util.Input;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 
 public class OrderView {
     private final OrderController controller;
-    private final Scanner in = new Scanner(System.in);
+    private BiPredicate<String, Integer> referenceCheck = (type, ref) -> true;
 
     public OrderView(OrderController controller) { /**constructor*/
         this.controller = controller;
     }
+    public void setReferenceCheck(BiPredicate<String, Integer> check) {
+        this.referenceCheck = check;
+    }
+
     public void run() {
         while (true) { /**displays the menu until the user decides to exit */
             System.out.println("Welcome to our restaurant dear client ! \n");
@@ -64,6 +70,9 @@ public class OrderView {
         } else {
             ref=askInt("Customer id");
         }
+        if (!referenceCheck.test(type, ref)) {
+            throw new IllegalArgumentException("No such table or customer");
+        }
         int answer = askInt("Happy hour? 1=yes 0=no");
         if (answer != 0 && answer != 1) {
             throw new IllegalArgumentException("Enter 1 for yes or 0 for no");
@@ -111,6 +120,6 @@ public class OrderView {
 
     private int askInt(String label) {/**reading an integer from the user*/
         System.out.print(label + ": ");
-        return Integer.parseInt(in.nextLine().trim());
+        return Integer.parseInt(Input.line());
     }
 }

@@ -6,6 +6,7 @@ import java.util.List;
 import model.Datastore;
 import model.order.Order;
 import model.order.OrderStatus;
+import model.order.OrderType;
 
 
 public class PaymentModel {
@@ -30,13 +31,18 @@ public class PaymentModel {
         if (status.equals(OrderStatus.CANCELLED)) {
             return "This order is cancelled!";
         }
-        if (!status.equals(OrderStatus.SERVED)) {      // the Orders module only allows SERVED -> PAID
-            return "The order must be served before payment (status: " + status + ")!";
+        String needed = neededStatus(order);
+        if (!status.equals(needed)) {
+            return "The order must be " + needed + " before payment (status: " + status + ")!";
         }
         if (order.getTotal() <= 0) {
             return "Total is 0!";
         }
         return null;
+    }
+
+    private String neededStatus(Order order) {
+        return order.getType().equals(OrderType.DELIVERY) ? OrderStatus.DELIVERED : OrderStatus.SERVED;
     }
 
     public PaymentResult pay(Order order) {
@@ -129,7 +135,7 @@ public class PaymentModel {
     public List<Order> getServedOrders() {
         List<Order> result = new ArrayList<>();
         for (Order o : store.getOrders()) {
-            if (o.getStatus().equals(OrderStatus.SERVED)) result.add(o);
+            if (o.getStatus().equals(neededStatus(o))) result.add(o);
     }
     return result;
 }

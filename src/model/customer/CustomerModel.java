@@ -40,7 +40,7 @@ public class CustomerModel {
         customers.remove(customer);
         return true;
     }
-    public boolean updateCustomer(int id, int newId, int phone,
+    public boolean updateCustomer(int id, int newId, String phone,
                                   String name, String address) {
 
         Customer customer = findCustomerById(id);

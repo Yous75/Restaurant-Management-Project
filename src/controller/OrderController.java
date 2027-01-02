@@ -59,6 +59,12 @@ public class OrderController {
     }
     /** Changing the order status */
     public void changeStatus(int orderId, String status) {
+        if (status.equals(OrderStatus.PAID)) {
+            throw new IllegalStateException("Use the payment menu to pay an order");
+        }
+        if (status.equals(OrderStatus.ON_THE_WAY) || status.equals(OrderStatus.DELIVERED)) {
+            throw new IllegalStateException("Use the delivery menu for this status");
+        }
         get(orderId).setStatus(status);
     }
     /** Returning all orders */

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import model.order.Order;
+import model.order.OrderStatus;
 
 public class DeliveryModel {
     private List<Delivery> deliveries = new ArrayList<>();
@@ -112,6 +113,12 @@ public class DeliveryModel {
         }
 
         delivery.setStatus(newStatus);
+
+        if (newStatus == DeliveryStatus.ON_THE_WAY) {
+            delivery.getOrder().setStatus(OrderStatus.ON_THE_WAY);
+        } else if (newStatus == DeliveryStatus.DELIVERED) {
+            delivery.getOrder().setStatus(OrderStatus.DELIVERED);
+        }
 
         if (newStatus == DeliveryStatus.DELIVERED || newStatus == DeliveryStatus.CANCELLED) {
             if (delivery.getDeliveryPerson() != null) {

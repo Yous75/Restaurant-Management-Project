@@ -3,6 +3,9 @@ import model.order.*;
 import model.menu.MenuDish;
 
 import controller.OrderController;
+import model.reports.DailyReportStrategy;
+import model.reports.ReportData;
+import model.reports.ReportManager;
 import model.payment.CardPayment;
 import model.payment.CashPayment;
 import model.payment.Payment;
@@ -322,7 +325,7 @@ public class GuiMain {
         void add() {
             String n = name.getText().trim();
             if (n.isEmpty()) throw new IllegalArgumentException("Name cannot be empty.");
-            if (!model.addCustomer(new Customer(num(id.getText(), "ID"), n, address.getText().trim(), num(phone.getText(), "Phone"))))
+            if (!model.addCustomer(new Customer(num(id.getText(), "ID"), n, address.getText().trim(), phone.getText().trim())))
                 throw new IllegalArgumentException("A customer with this ID already exists.");
             clear();
             refresh();
@@ -330,7 +333,7 @@ public class GuiMain {
 
         void update() {
             int old = selectedId();
-            if (!model.updateCustomer(old, num(id.getText(), "ID"), num(phone.getText(), "Phone"),
+            if (!model.updateCustomer(old, num(id.getText(), "ID"), phone.getText().trim(),
                     name.getText().trim(), address.getText().trim()))
                 throw new IllegalArgumentException("Update failed (the new ID is already used).");
             refresh();
@@ -519,7 +522,11 @@ public class GuiMain {
             String n;
             if (s.equals(OrderStatus.NEW)) n = OrderStatus.PREPARING;
             else if (s.equals(OrderStatus.PREPARING)) n = OrderStatus.READY;
-            else if (s.equals(OrderStatus.READY)) n = OrderStatus.SERVED;
+            else if (s.equals(OrderStatus.READY)) {
+                if (o.getType().equals(OrderType.DELIVERY))
+                    throw new IllegalStateException("Delivery orders continue in the Delivery tab.");
+                n = OrderStatus.SERVED;
+            }
             else if (s.equals(OrderStatus.SERVED))
                 throw new IllegalStateException("A served order is paid in the Payment tab.");
             else throw new IllegalStateException("This order is " + s + ", nothing more to do.");
@@ -741,6 +748,27 @@ public class GuiMain {
         }
     }
 
+    @SuppressWarnings("serial")
+    static class ReportScreen extends Screen {
+        final DefaultTableModel rows = grid("Indicator", "Value");
+
+        ReportScreen() {
+            setLayout(new BorderLayout(0, 12));
+            setOpaque(false);
+            add(scroll(tableOf(rows, "reports")), BorderLayout.CENTER);
+            refresh();
+        }
+
+        @Override void refresh() {
+            ReportManager manager = ReportManager.getInstance();
+            manager.setStrategy(new DailyReportStrategy());
+            ReportData data = manager.generateReport();
+            rows.setRowCount(0);
+            rows.addRow(new Object[]{"Revenue today", data.getChiffreAffairesTotal() + " DZD"});
+            rows.addRow(new Object[]{"Paid orders today", data.getNombreCommandes()});
+        }
+    }
+
     static JFrame build(CustomerModel customerModel, TableModel tableModel, OrderController orderController,
                         PaymentModel paymentModel, DeliveryModel deliveryModel, Nav[] navOut) {
         theme();
@@ -763,18 +791,18 @@ public class GuiMain {
         };
         PaymentScreen payments = new PaymentScreen(paymentModel, namer);
         DeliveryScreen deliveries = new DeliveryScreen(deliveryModel);
-        orderController.register(new DeliveryOrderObserver(deliveryModel, customerModel));
         orderController.register(order -> {
             if (order.getType().equals(OrderType.DELIVERY) && order.getStatus().equals(OrderStatus.READY))
                 deliveries.refresh();
         });
 
 
-        String[] titles = {"Customers", "Tables", "Orders", "Payment", "Delivery"};
+        String[] titles = {"Customers", "Tables", "Orders", "Payment", "Delivery", "Reports"};
         String[] subs = {"Guests and their contact details", "Floor plan and table status",
                 "Take orders and follow them to the kitchen", "Cash and card payments",
-                "Manage deliveries, assign delivery people and update delivery status"};
-        Screen[] screens = {customers, tables, orders, payments, deliveries};
+                "Manage deliveries, assign delivery people and update delivery status",
+                "Today's sales"};
+        Screen[] screens = {customers, tables, orders, payments, deliveries, new ReportScreen()};
         CardLayout cards = new CardLayout();
         JPanel pages = new JPanel(cards);
         pages.setOpaque(false);
@@ -795,9 +823,9 @@ public class GuiMain {
         tag.setFont(font(Font.PLAIN, 11.5f)); tag.setForeground(new Color(0xB9A998));
         side.add(brand); side.add(tag); side.add(Box.createVerticalStrut(28));
 
-        JButton[] navButtons = new JButton[5];
+        JButton[] navButtons = new JButton[6];
         Nav nav = new Nav();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             final int idx = i;
             pages.add(screens[i], titles[i]);
             JButton b = new JButton(titles[i]) {
@@ -861,9 +889,9 @@ public class GuiMain {
 
         /**Sample customers*/
         if (customerModel.getAllCustomers().isEmpty()) {
-            customerModel.addCustomer(new Customer(1, "Ahmed Benali", "Algiers", 550123456));
-            customerModel.addCustomer(new Customer(2, "Sara Mansouri", "Bab Ezzouar", 661234567));
-            customerModel.addCustomer(new Customer(3, "Yacine Amrani", "Dar El Beida", 770123456));
+            customerModel.addCustomer(new Customer(1, "Ahmed Benali", "Algiers", "0550123456"));
+            customerModel.addCustomer(new Customer(2, "Sara Mansouri", "Bab Ezzouar", "0661234567"));
+            customerModel.addCustomer(new Customer(3, "Yacine Amrani", "Dar El Beida", "0770123456"));
         }
 
         /**Sample tables*/
@@ -911,7 +939,6 @@ public class GuiMain {
         orders.addItem(order3.getId(), 2, 1);
         orders.changeStatus(order3.getId(), OrderStatus.PREPARING);
         orders.changeStatus(order3.getId(), OrderStatus.READY);
-        orders.changeStatus(order3.getId(), OrderStatus.ON_THE_WAY);
     }
 
     public static void main(String[] args) {
@@ -935,6 +962,8 @@ public class GuiMain {
             deliveries.addDeliveryPerson(new DeliveryPerson(1, "Karim", "0550123456"));
             deliveries.addDeliveryPerson(new DeliveryPerson(2, "Walid", "0661234567"));
             deliveries.addDeliveryPerson(new DeliveryPerson(3, "Samir", "0771234567"));
+
+            orders.register(new DeliveryOrderObserver(deliveries, customers));
 
             /** Load sample orders and payments */
             loadOrderAndPaymentSamples(orders, payments);

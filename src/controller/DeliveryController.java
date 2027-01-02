@@ -1,17 +1,16 @@
 package controller;
-import java.util.Scanner;
+
+import util.Input;
 import model.delivery.*;
 import view.DeliveryView;
 
 public class DeliveryController {
     private DeliveryModel model;
     private DeliveryView view;
-    private Scanner sc;
 
     public DeliveryController(DeliveryModel model, DeliveryView view) {
         this.model = model;
         this.view = view;
-        this.sc = new Scanner(System.in);
     }
 
     public void start() {
@@ -19,7 +18,7 @@ public class DeliveryController {
 
         do {
             view.showMenu();
-            choice = sc.nextInt();
+            choice = Input.readInt("");
 
             switch (choice) {
                 case 1:
@@ -51,7 +50,7 @@ public class DeliveryController {
 
     private void searchDelivery() {
         System.out.print("Enter delivery ID: ");
-        int id = sc.nextInt();
+        int id = Input.readInt("");
 
         Delivery delivery = model.findDeliveryById(id);
 
@@ -64,14 +63,13 @@ public class DeliveryController {
 
     private void addDeliveryPerson() {
         System.out.print("Enter delivery person ID: ");
-        int id = sc.nextInt();
-        sc.nextLine();
+        int id = Input.readInt("");
 
         System.out.print("Enter name: ");
-        String name = sc.nextLine();
+        String name = Input.line();
 
         System.out.print("Enter phone: ");
-        String phone = sc.nextLine();
+        String phone = Input.line();
 
         DeliveryPerson person = new DeliveryPerson(id, name, phone);
 
@@ -84,10 +82,10 @@ public class DeliveryController {
 
     private void assignDeliveryPerson() {
         System.out.print("Enter delivery ID: ");
-        int deliveryId = sc.nextInt();
+        int deliveryId = Input.readInt("");
 
         System.out.print("Enter delivery person ID: ");
-        int personId = sc.nextInt();
+        int personId = Input.readInt("");
 
         if (model.assignDeliveryPerson(deliveryId, personId)) {
             view.showMessage("Delivery person assigned successfully!");
@@ -98,7 +96,7 @@ public class DeliveryController {
 
     private void changeDeliveryStatus() {
         System.out.print("Enter delivery ID: ");
-        int deliveryId = sc.nextInt();
+        int deliveryId = Input.readInt("");
 
         System.out.println("Choose the new status:");
         System.out.println("1. Picked up");
@@ -107,7 +105,7 @@ public class DeliveryController {
         System.out.println("4. Cancelled");
         System.out.print("Your choice: ");
 
-        int choice = sc.nextInt();
+        int choice = Input.readInt("");
         DeliveryStatus newStatus;
 
         switch (choice) {

@@ -1,15 +1,15 @@
 package controller;
 
+import util.Input;
+
 import model.customer.Customer;
 import model.customer.CustomerModel;
 import view.CustomerView;
 
-import java.util.Scanner;
 
 public class CustomerController {
     private CustomerModel model;
     private CustomerView view;
-    Scanner sc = new Scanner(System.in);
 
     public CustomerController(CustomerModel model,CustomerView view){
         this.view=view;
@@ -24,7 +24,7 @@ public class CustomerController {
 
             view.showMenu();
 
-            choice = sc.nextInt();
+            choice = Input.readInt("");
 
             switch (choice) {
 
@@ -59,24 +59,23 @@ public class CustomerController {
 
     public void addCustomer(){
         System.out.print("Enter customer ID: ");
-        int id = sc.nextInt();
+        int id = Input.readInt("");
 
-        sc.nextLine();
         System.out.print("Enter customer name: ");
-        String name = sc.nextLine();
+        String name = Input.line();
 
 
 
         System.out.print("Enter customer address: ");
-        String address = sc.nextLine();
+        String address = Input.line();
 
         System.out.println("Enter customer phone :");
-        int phone = sc.nextInt();
+        String phone = Input.line();
 
         Customer customer = new Customer(id,name,address,phone);
 
-        model.addCustomer(customer);
-        view.showMessage("Customer added successfully!");
+        view.showMessage(model.addCustomer(customer)
+                ? "Customer added successfully!" : "A customer with this ID already exists!");
 
     }
 
@@ -87,7 +86,7 @@ public class CustomerController {
     }
     public void searchCustomer() {
         System.out.println("Enter customer id :");
-        int id = sc.nextInt();
+        int id = Input.readInt("");
 
         Customer customer = model.findCustomerById(id);
 
@@ -103,7 +102,7 @@ public class CustomerController {
 
     public void deleteCustomer() {
         System.out.println("Enter customer id :");
-        int id = sc.nextInt();
+        int id = Input.readInt("");
 
         Customer customer = model.findCustomerById(id);
 

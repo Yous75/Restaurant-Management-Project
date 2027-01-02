@@ -6,7 +6,7 @@ import model.delivery.DeliveryPerson;
 public class DeliveryView {
 
     public void showMenu() {
-        System.out.println("\\n===== DELIVERY MANAGEMENT =====");
+        System.out.println("\n===== DELIVERY MANAGEMENT =====");
         System.out.println("1. Show all deliveries");
         System.out.println("2. Search delivery");
         System.out.println("3. Add delivery person");

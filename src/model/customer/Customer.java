@@ -4,9 +4,9 @@ public class Customer {
     private int customerid;
     private String name;
     private String address;
-    private int phone;
+    private String phone;
 
-    public Customer(int customerid,String name,String address,int phone){
+    public Customer(int customerid,String name,String address,String phone){
         this.address=address;
         this.customerid=customerid;
         this.name=name;
@@ -25,7 +25,7 @@ public class Customer {
         return address;
     }
 
-    public int getphone(){
+    public String getphone(){
         return phone;
 
     }
@@ -42,7 +42,7 @@ public class Customer {
         this.address=address;
     }
 
-    public void setPhone(int phone){
+    public void setPhone(String phone){
         this.phone=phone;
     }
 

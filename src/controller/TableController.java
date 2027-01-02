@@ -1,17 +1,17 @@
 package controller;
 
+import util.Input;
+
 import model.table.Table;
 import model.table.TableModel;
 import model.table.TableStatus;
 import view.TableView;
 
-import java.util.Scanner;
 
 public class TableController {
     private TableModel model;
     private TableView view;
 
-    Scanner sc = new Scanner(System.in);
 
     public TableController(TableModel model, TableView view) {
         this.model = model;
@@ -26,7 +26,7 @@ public class TableController {
 
             view.showMenu();
 
-            choice = sc.nextInt();
+            choice = Input.readInt("");
 
             switch (choice) {
 
@@ -59,21 +59,20 @@ public class TableController {
 
     public void addTable() {
         System.out.print("Enter Table ID: ");
-        int id = sc.nextInt();
+        int id = Input.readInt("");
 
-        sc.nextLine();
         System.out.print("Enter Table location : ");
-        String location = sc.nextLine();
+        String location = Input.line();
 
 
         System.out.print("Enter table capacity: ");
-        int capacity = sc.nextInt();
+        int capacity = Input.readInt("");
 
 
         Table table = new Table(id, capacity, location);
 
-        model.addTable(table);
-        view.showMessage("Table added successfully!");
+        view.showMessage(model.addTable(table)
+                ? "Table added successfully!" : "A table with this ID already exists!");
 
     }
 
@@ -84,7 +83,7 @@ public class TableController {
 
     public void searchTable() {
         System.out.println("Enter table id :");
-        int id = sc.nextInt();
+        int id = Input.readInt("");
         Table table = model.findTableById(id);
 
         if (table != null) {
@@ -99,7 +98,7 @@ public class TableController {
 
     public void deleteTable() {
         System.out.println("Enter table id :");
-        int id = sc.nextInt();
+        int id = Input.readInt("");
 
         Table table = model.findTableById(id);
 
