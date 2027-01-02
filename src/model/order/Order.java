@@ -52,11 +52,11 @@ public class Order {
     }
 
     public int getTotal() {  /**calculate the general total */
-        int sum = 0;
+        double sum = 0.0;
         for (OrderLine line : lines) {
             sum=sum+ line.getSubtotal();
         }
-        return pricing.apply(sum);
+        return pricing.apply((int) Math.round(sum));
     }
 
     public void addObserver(OrderObserver observer) { /**to add a new observer*/

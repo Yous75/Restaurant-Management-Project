@@ -21,8 +21,8 @@ public class MenuDish  implements MenuC {
 	  return name_dish;
 }
   
-  public int getprice_dish() {
-	  return (int) price_dish;
+  public double getprice_dish() {
+	  return (double) price_dish;
   }
 	  public String getdes_dish() {
 		  return des_dish;

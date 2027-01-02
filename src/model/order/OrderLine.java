@@ -33,7 +33,7 @@ public class OrderLine {
         return quantity;
     }
 
-    public int getSubtotal() { /**methode to calculate the subtotal of the dish line */
+    public double getSubtotal() { /**methode to calculate the subtotal of the dish line */
         return item.getprice_dish() * quantity;
     }
 }

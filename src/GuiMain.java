@@ -1,4 +1,6 @@
+import model.Datastore;
 import model.order.*;
+import model.menu.MenuDish;
 
 import controller.OrderController;
 import model.payment.CardPayment;
@@ -10,6 +12,7 @@ import model.payment.PaymentStatus;
 import model.payment.PaymentStrategy;
 import model.customer.*;
 import model.table.*;
+import model.delivery.*;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -26,12 +29,12 @@ import java.util.List;
 import java.util.function.Function;
 
 // Swing GUI run it instead of Main
- 
+
 public class GuiMain {
 
- 
-    static boolean silent = false;   // tests 
-    static String last = "";         //used by the tests so i will remove them before submitting 
+
+    static boolean silent = false;   // tests
+    static String last = "";         //used by the tests so i will remove them before submitting
 
     static void msg(Component p, String text, boolean error) {
         last = text;
@@ -450,7 +453,7 @@ public class GuiMain {
             qty.setName("oQty");
             info.setName("oInfo");
             info.setPreferredSize(new Dimension(520, 24));
-            for (MenuItem m : controller.menuItems()) dish.addItem(m.getName() + " - " + m.getPrice() + " DZD");
+            for (MenuDish m : controller.menuItems()) dish.addItem(m.getname() + " - " + m.getprice_dish() + " DZD");
 
             JPanel top = new JPanel(new GridLayout(0, 1));
             top.add(row(new JLabel("New order:"), type, new JLabel("Table / Customer ID"), reference, happy,
@@ -565,6 +568,76 @@ public class GuiMain {
     }
 
     @SuppressWarnings("serial")
+    static class DeliveryScreen extends Screen {
+        final DeliveryModel model;
+        final DefaultTableModel deliveryRows = grid("Delivery", "Order", "Customer", "Address", "Delivery person", "Status");
+        final DefaultTableModel personRows = grid("ID", "Name", "Phone", "Availability");
+        final JTable deliveryTable = tableOf(deliveryRows, "deliveryTable");
+        final JTable personTable = tableOf(personRows, "deliveryPeopleTable");
+        final JTextField personId = field("dPersonId", 6);
+        final JComboBox<DeliveryStatus> status = flat(new JComboBox<>(DeliveryStatus.values()));
+        final JLabel info = new JLabel("Select a delivery to assign a person or update its status.");
+
+        DeliveryScreen(DeliveryModel model) {
+            this.model = model;
+            status.setName("dStatus");
+            JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
+                    card(scroll(deliveryTable)), card(scroll(personTable)));
+            split.setResizeWeight(0.65);
+            split.setBorder(null);
+            split.setOpaque(false);
+            split.setDividerSize(10);
+            add(split, BorderLayout.CENTER);
+
+            JPanel controls = new JPanel(new GridLayout(0, 1));
+            controls.add(row(new JLabel("Delivery person ID"), personId,
+                    button("Assign person", "dAssign", this::assign, this),
+                    new JLabel("New status"), status,
+                    button("Update status", "dUpdateStatus", this::updateStatus, this)));
+            controls.add(row(info));
+            add(card(controls), BorderLayout.SOUTH);
+            refresh();
+        }
+
+        int selectedDeliveryId() {
+            int r = deliveryTable.getSelectedRow();
+            if (r < 0) throw new IllegalArgumentException("Select a delivery first.");
+            return (Integer) deliveryRows.getValueAt(deliveryTable.convertRowIndexToModel(r), 0);
+        }
+
+        void assign() {
+            int deliveryId = selectedDeliveryId();
+            int id = num(personId.getText(), "Delivery person ID");
+            if (!model.assignDeliveryPerson(deliveryId, id))
+                throw new IllegalArgumentException("Assignment failed. Check the IDs, delivery status and person's availability.");
+            info.setText("Delivery person assigned successfully.");
+            refresh();
+        }
+
+        void updateStatus() {
+            int deliveryId = selectedDeliveryId();
+            DeliveryStatus newStatus = (DeliveryStatus) status.getSelectedItem();
+            if (!model.changeDeliveryStatus(deliveryId, newStatus))
+                throw new IllegalArgumentException("This status change is not allowed from the delivery's current status.");
+            info.setText("Delivery status updated successfully.");
+            refresh();
+        }
+
+        @Override void refresh() {
+            deliveryRows.setRowCount(0);
+            for (Delivery d : model.getAllDeliveries()) {
+                String person = d.getDeliveryPerson() == null ? "Not assigned" : d.getDeliveryPerson().getName();
+                deliveryRows.addRow(new Object[]{d.getDeliveryId(), d.getOrder().getId(),
+                        d.getCustomer().getName(), d.getCustomer().getAddress(), person, d.getStatus()});
+            }
+            personRows.setRowCount(0);
+            for (DeliveryPerson person : model.getAllDeliveryPeople())
+                personRows.addRow(new Object[]{person.getId(), person.getName(), person.getPhone(),
+                        person.isAvailable() ? "Available" : "Busy"});
+        }
+    }
+
+    @SuppressWarnings("serial")
     static class PaymentScreen extends Screen {
         final PaymentModel model;
         final Function<Integer, String> namer;
@@ -669,11 +742,11 @@ public class GuiMain {
     }
 
     static JFrame build(CustomerModel customerModel, TableModel tableModel, OrderController orderController,
-                        PaymentModel paymentModel, Nav[] navOut) {
+                        PaymentModel paymentModel, DeliveryModel deliveryModel, Nav[] navOut) {
         theme();
         CustomerScreen customers = new CustomerScreen(customerModel);
         TableScreen tables = new TableScreen(tableModel);
-        tableModel.addObserver((t, n, o) -> tables.refresh());      
+        tableModel.addObserver((t, n, o) -> tables.refresh());
         orderController.register(order -> {
             if (order.getType().equals(OrderType.DINE_IN) && order.getStatus().equals(OrderStatus.PREPARING))
                 tableModel.changeTableStatus(order.getReferenceId(), TableStatus.OCCUPIED);
@@ -689,12 +762,19 @@ public class GuiMain {
             return c == null ? "Customer #" + id : c.getName();
         };
         PaymentScreen payments = new PaymentScreen(paymentModel, namer);
+        DeliveryScreen deliveries = new DeliveryScreen(deliveryModel);
+        orderController.register(new DeliveryOrderObserver(deliveryModel, customerModel));
+        orderController.register(order -> {
+            if (order.getType().equals(OrderType.DELIVERY) && order.getStatus().equals(OrderStatus.READY))
+                deliveries.refresh();
+        });
 
-      
-        String[] titles = {"Customers", "Tables", "Orders", "Payment"};
+
+        String[] titles = {"Customers", "Tables", "Orders", "Payment", "Delivery"};
         String[] subs = {"Guests and their contact details", "Floor plan and table status",
-                "Take orders and follow them to the kitchen", "Cash and card payments"};
-        Screen[] screens = {customers, tables, orders, payments};
+                "Take orders and follow them to the kitchen", "Cash and card payments",
+                "Manage deliveries, assign delivery people and update delivery status"};
+        Screen[] screens = {customers, tables, orders, payments, deliveries};
         CardLayout cards = new CardLayout();
         JPanel pages = new JPanel(cards);
         pages.setOpaque(false);
@@ -715,9 +795,9 @@ public class GuiMain {
         tag.setFont(font(Font.PLAIN, 11.5f)); tag.setForeground(new Color(0xB9A998));
         side.add(brand); side.add(tag); side.add(Box.createVerticalStrut(28));
 
-        JButton[] navButtons = new JButton[4];
+        JButton[] navButtons = new JButton[5];
         Nav nav = new Nav();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             final int idx = i;
             pages.add(screens[i], titles[i]);
             JButton b = new JButton(titles[i]) {
@@ -777,10 +857,92 @@ public class GuiMain {
         java.util.function.IntConsumer apply;
         void select(int i) { current = i; apply.accept(i); }
     }
+    private static void loadSampleData(CustomerModel customerModel, TableModel tableModel) {
+
+        /**Sample customers*/
+        if (customerModel.getAllCustomers().isEmpty()) {
+            customerModel.addCustomer(new Customer(1, "Ahmed Benali", "Algiers", 550123456));
+            customerModel.addCustomer(new Customer(2, "Sara Mansouri", "Bab Ezzouar", 661234567));
+            customerModel.addCustomer(new Customer(3, "Yacine Amrani", "Dar El Beida", 770123456));
+        }
+
+        /**Sample tables*/
+        if (tableModel.getAllTables().isEmpty()) {
+            tableModel.addTable(new Table(1, 2, "Near window"));
+            tableModel.addTable(new Table(2, 4, "Main hall"));
+            tableModel.addTable(new Table(3, 6, "Terrace"));
+            tableModel.addTable(new Table(4, 4, "Main hall"));
+        }
+    }
+
+    private static void loadOrderAndPaymentSamples(OrderController orders, PaymentModel payments) {
+        List<MenuDish> dishes = orders.menuItems();
+
+        if (dishes.size() < 3) {
+            System.out.println("Not enough menu dishes to create sample orders.");
+            return;
+        }
+
+        /**First sample order: Dine-in, paid in cash*/
+        Order order1 = orders.create(OrderType.DINE_IN, 1, false);
+        orders.addItem(order1.getId(), 1, 2);
+        orders.addItem(order1.getId(), 3, 2);
+        orders.changeStatus(order1.getId(), OrderStatus.PREPARING);
+        orders.changeStatus(order1.getId(), OrderStatus.READY);
+        orders.changeStatus(order1.getId(), OrderStatus.SERVED);
+
+        payments.setStrategy(new CashPayment(5000));
+        payments.pay(order1);
+
+        /** Second sample order: Takeaway, paid by card*/
+        Order order2 = orders.create(OrderType.TAKEAWAY, 1, false);
+        orders.addItem(order2.getId(), 2, 1);
+        orders.addItem(order2.getId(), 3, 1);
+        orders.changeStatus(order2.getId(), OrderStatus.PREPARING);
+        orders.changeStatus(order2.getId(), OrderStatus.READY);
+        orders.changeStatus(order2.getId(), OrderStatus.SERVED);
+
+        payments.setStrategy(new CardPayment("4532015112830366"));
+        payments.pay(order2);
+
+        /**Third sample order: Delivery, still in progress*/
+        Order order3 = orders.create(OrderType.DELIVERY, 2, false);
+        orders.addItem(order3.getId(), 1, 1);
+        orders.addItem(order3.getId(), 2, 1);
+        orders.changeStatus(order3.getId(), OrderStatus.PREPARING);
+        orders.changeStatus(order3.getId(), OrderStatus.READY);
+        orders.changeStatus(order3.getId(), OrderStatus.ON_THE_WAY);
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            build(new CustomerModel(), new TableModel(), new OrderController(), new PaymentModel(), null).setVisible(true);
+            /** Initialize the shared datastore and menu */
+            Datastore.getInstance();
+
+            /** Create the models */
+            CustomerModel customers = new CustomerModel();
+            TableModel tables = new TableModel();
+
+            /** Load sample customers and tables */
+            loadSampleData(customers, tables);
+
+            /** Create controllers and other models */
+            OrderController orders = new OrderController();
+            PaymentModel payments = new PaymentModel();
+            DeliveryModel deliveries = new DeliveryModel();
+
+            /** Add sample delivery personnel */
+            deliveries.addDeliveryPerson(new DeliveryPerson(1, "Karim", "0550123456"));
+            deliveries.addDeliveryPerson(new DeliveryPerson(2, "Walid", "0661234567"));
+            deliveries.addDeliveryPerson(new DeliveryPerson(3, "Samir", "0771234567"));
+
+            /** Load sample orders and payments */
+            loadOrderAndPaymentSamples(orders, payments);
+
+            /** Launch the GUI */
+            build(customers, tables, orders, payments, deliveries, null).setVisible(true);
         });
     }
+
+
 }
